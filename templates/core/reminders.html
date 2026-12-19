@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<title>Warranty Reminders</title></head>
+<body><header><h2>BillCare</h2><nav><a href="/">Dashboard</a></nav></header>
+<div class="container"><h1>Warranty Reminders</h1>
+<p>Upcoming warranty expiry dates within 30 days.</p>
+{% for item in reminders %}
+<div class="card">
+<h2>{{ item.bill.product_name }}</h2>
+<p>Expiry: {{ item.bill.warranty_expiry }}</p>
+<p>{{ item.days }} days remaining</p>
+{% if item.alert %}<strong>Reminder milestone: {{ item.days }} days before expiry.</strong>{% endif %}
+</div>
+{% empty %}<div class="card">No warranties expiring within 30 days.</div>{% endfor %}
+</div></body></html>

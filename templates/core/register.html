@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillCare Registration</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="container">
+<h1>Create Your BillCare Account</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">
+{% csrf_token %}
+<label>Username</label>
+<input name="username" required>
+<label>Password</label>
+<input type="password" name="password" minlength="8" required>
+<label>Preferred Language</label>
+<select name="language">
+<option value="en">English</option>
+<option value="ta">(Tamil)</option>
+</select>
+<button type="submit">Register</button>
+<p>Already registered<a href="/login/">Login</a></p>
+</form>
+</div>
+</body>
+</html>

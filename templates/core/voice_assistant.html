@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillCare Assistant</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="container">
+<a href="/">Dashboard</a>
+<h1>BillCare Voice & Text Assistant</h1>
+<p>Ask questions about your bills and warranties.</p>
+
+<select id="language" onchange="saveLanguage()">
+<option value="en" {% if language == 'en' %}selected{% endif %}>English</option>
+<option value="ta" {% if language == 'ta' %}selected{% endif %}>?????</option>
+</select>
+
+<input id="question" placeholder="Type your question">
+<button onclick="ask()">Ask</button>
+<button onclick="speak()">?? Speak</button>
+
+<div class="card" id="answer">Your answer appears here.</div>
+</div>
+
+<script>
+function saveLanguage() {
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.innerHTML = `
+        <input type="hidden" name="csrfmiddlewaretoken"
+        value="${document.cookie.split('; ').find(x=>x.startsWith('csrftoken='))?.split('=')[1] || ''}">
+        <input type="hidden" name="language" value="${document.getElementById('language').value}">
+    `;
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function respond(q, lang) {
+    q = q.toLowerCase();
+
+    if (lang === "ta") {
+        if (/???????|??????????|warranty/.test(q))
+            return "??????? ??????????? ??????? Warranty Dashboard-? ??????????.";
+        if (/????|?????|bill/.test(q))
+            return "????? ???????? ??????? Add Bill-? ??????????. ??????? ???????? ??? Search Bills-? ??????????????.";
+        if (/??????|??????|claim/.test(q))
+            return "Warranty Claim Letter Generator-? ??????? ???????? ????????????.";
+        if (/?????????|family/.test(q))
+            return "Family Vault-? ??????? ??????? ???????????????? ????????? ????????.";
+        return "BillCare ????????? ?????????? ??????? ???????? ?????????????????.";
+    }
+
+    if (q.includes("warranty"))
+        return "Open Warranty Dashboard to view active, expiring and expired warranties.";
+    if (q.includes("bill"))
+        return "Use Add Bill to upload a bill, or Search Bills to find saved bills.";
+    if (q.includes("claim"))
+        return "Open Claim Letter Generator to prepare a warranty claim letter.";
+    if (q.includes("family"))
+        return "Open Family Vault to manage family members and permissions.";
+    return "Open the BillCare dashboard to access all available features.";
+}
+
+function ask() {
+    const lang = document.getElementById("language").value;
+    const q = document.getElementById("question").value.trim();
+
+    if (!q) {
+        document.getElementById("answer").innerText = "Please enter a question.";
+        return;
+    }
+
+    const answer = respond(q, lang);
+    document.getElementById("answer").innerText = answer;
+
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(answer);
+        utterance.lang = lang === "ta" ? "ta-IN" : "en-IN";
+        speechSynthesis.speak(utterance);
+    }
+}
+
+function speak() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+        alert("Speech recognition is not supported in this browser.");
+        return;
+    }
+
+    const lang = document.getElementById("language").value;
+    const recognition = new SR();
+    recognition.lang = lang === "ta" ? "ta-IN" : "en-IN";
+    recognition.onresult = event => {
+        document.getElementById("question").value =
+            event.results[0][0].transcript;
+        ask();
+    };
+    recognition.start();
+}
+</script>
+</body>
+</html>

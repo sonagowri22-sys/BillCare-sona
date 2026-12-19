@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scam Shield - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header><h2>BillCare</h2><nav><a href="/">Dashboard</a></nav></header>
+<div class="container">
+<h1>Warranty Scam Shield</h1>
+<p>Check suspicious warranty messages and payment requests.</p>
+<form method="post">
+{% csrf_token %}
+<label>Paste the suspicious message</label>
+<textarea name="message" rows="6" required></textarea>
+<button type="submit">Analyse Message</button>
+</form>
+{% if result %}<div class="card"><h2>Analysis Result</h2><p>{{ result }}</p></div>{% endif %}
+<p>Note: This is a basic warning check, not proof that a message is genuine or fraudulent.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warranty Dashboard - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="container">
+<a href="/">? Dashboard</a>
+<h1>Warranty Dashboard</h1>
+
+<div class="cards">
+<div class="card"><h2>{{ active|length }}</h2>Active Warranties</div>
+<div class="card"><h2>{{ upcoming|length }}</h2>Expiring Within 30 Days</div>
+<div class="card"><h2>{{ expired|length }}</h2>Expired Warranties</div>
+</div>
+
+<h2>Upcoming Warranty Notifications</h2>
+{% for item in notifications %}
+<div class="card">
+<strong>{{ item.message }}</strong>
+<p>Expiry date: {{ item.bill.warranty_expiry }}</p>
+</div>
+{% empty %}
+<p>No upcoming warranty expiries within 30 days.</p>
+{% endfor %}
+
+<h2>All Active Warranties</h2>
+{% for bill in active %}
+<div class="card">
+<h3>{{ bill.product_name }}</h3>
+<p>{{ bill.brand }} | Expires: {{ bill.warranty_expiry }}</p>
+</div>
+{% empty %}
+<p>No active warranties.</p>
+{% endfor %}
+
+<h2>Expired Warranties</h2>
+{% for bill in expired %}
+<div class="card">
+<h3>{{ bill.product_name }}</h3>
+<p>Expired on: {{ bill.warranty_expiry }}</p>
+</div>
+{% empty %}
+<p>No expired warranties.</p>
+{% endfor %}
+</div>
+</body>
+</html>

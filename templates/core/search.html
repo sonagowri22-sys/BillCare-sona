@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Bills - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="container">
+<h1>Smart Bill Search</h1>
+<a href="/">? Dashboard</a>
+<form method="get">
+<input type="search" name="q" placeholder="Search product, brand, shop or serial number" value="{{ query }}">
+<select name="category">
+<option value="">All Categories</option>
+{% for item in categories %}
+<option value="{{ item }}" {% if category == item %}selected{% endif %}>{{ item }}</option>
+{% endfor %}
+</select>
+<button type="submit">Search Bills</button>
+</form>
+<h2>Results ({{ bills|length }})</h2>
+<table>
+<tr><th>Product</th><th>Brand</th><th>Category</th><th>Price</th><th>Warranty Expiry</th><th>PDF</th></tr>
+{% for bill in bills %}
+<tr>
+<td>{{ bill.product_name }}</td>
+<td>{{ bill.brand }}</td>
+<td>{{ bill.category|default:"Uncategorized" }}</td>
+<td>?{{ bill.price }}</td>
+<td>{{ bill.warranty_expiry|default:"Not available" }}</td>
+<td><a href="{% url 'download_bill_pdf' bill.id %}">Download PDF</a></td>
+</tr>
+{% empty %}
+<tr><td colspan="6">No matching bills found.</td></tr>
+{% endfor %}
+</table>
+</div>
+</body>
+</html>

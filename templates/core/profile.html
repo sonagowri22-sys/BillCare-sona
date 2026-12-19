@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>My Profile - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="container">
+<a href="/">? Dashboard</a>
+<h1>My Profile</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">
+{% csrf_token %}
+<label>Username</label>
+<input value="{{ request.user.username }}" disabled>
+<label>Full Name</label>
+<input name="first_name" value="{{ request.user.first_name }}">
+<label>Email</label>
+<input type="email" name="email" value="{{ request.user.email }}">
+<label>Phone</label>
+<input name="phone" value="{{ profile.phone|default:'' }}">
+<button type="submit">Save Profile</button>
+</form>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair Advisor - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header><h2>BillCare</h2><nav><a href="/">Dashboard</a></nav></header>
+<div class="container">
+<h1>Repair vs Replace Advisor</h1>
+<form method="post">
+{% csrf_token %}
+<label>Product Name</label><input name="product_name" required>
+<label>Product Age (Years)</label><input type="number" name="product_age" min="0" required>
+<label>Purchase Price ()</label><input type="number" step="0.01" name="purchase_price" required>
+<label>Estimated Repair Cost ()</label><input type="number" step="0.01" name="repair_cost" required>
+<label>Warranty Status</label>
+<select name="warranty_status"><option>Active</option><option>Expired</option><option>Unknown</option></select>
+<button type="submit">Get Recommendation</button>
+</form>
+{% if result %}<div class="card"><h2>Recommendation</h2><p>{{ result }}</p></div>{% endif %}
+</div>
+</body>
+</html>

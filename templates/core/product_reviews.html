@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Product Reviews</title>
+{% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body><div class="container"><a href="/">Dashboard</a><h1>Verified Purchase Reviews</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">{% csrf_token %}
+<label>Your purchased product</label><select name="bill_id" required>
+{% for bill in bills %}<option value="{{ bill.id }}">{{ bill.product_name }} - {{ bill.brand }}</option>{% endfor %}
+</select>
+<label>Rating</label><select name="rating">
+<option value="5">5 - Excellent</option><option value="4">4 - Good</option>
+<option value="3" selected>3 - Average</option><option value="2">2 - Poor</option>
+<option value="1">1 - Very Poor</option></select>
+<input name="service_centre" placeholder="Service centre name (optional)">
+<textarea name="experience" placeholder="Share your experience" required></textarea>
+<button>Submit Review</button></form>
+<h2>Customer Experiences</h2>
+{% for review in reviews %}<div class="card">
+<h3>{{ review.product }} - {{ review.brand }}</h3>
+<p>Rating: {{ review.rating }}/5</p><p>{{ review.experience }}</p>
+<p>Purchase verified through saved bill.</p></div>
+{% empty %}<p>No reviews yet.</p>{% endfor %}
+</div></body></html>

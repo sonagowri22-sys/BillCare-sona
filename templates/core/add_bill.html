@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add Bill - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header><h2>BillCare</h2><nav><a href="/">Dashboard</a></nav></header>
+
+<div class="container">
+<h1>Add Purchase Bill</h1>
+
+<form method="post" enctype="multipart/form-data" id="billForm">
+{% csrf_token %}
+
+<label>Product Name</label>
+<input name="product_name" required>
+
+<label>Brand</label>
+<input name="brand">
+
+<label>Shop Name</label>
+<input name="shop_name">
+
+<label>Purchase Date</label>
+<input type="date" name="purchase_date" required>
+
+<label>Product Price (INR)</label>
+<input type="number" step="0.01" name="price" required>
+
+<label>Serial Number</label>
+<input name="serial_number">
+
+<label>Category</label>
+<select name="category">
+<option>Electronics</option>
+<option>Home Appliances</option>
+<option>Furniture</option>
+<option>Other</option>
+</select>
+
+<label>Warranty Duration (Months)</label>
+<input type="number" name="warranty_months" min="0" value="0">
+
+<label>Upload Original Bill Image</label>
+<input type="file" name="original_image" id="billImage" accept="image/*" required>
+
+<button type="button" id="scanButton">Scan Bill Automatically</button>
+
+<div id="scanStatus" style="margin:15px 0;"></div>
+
+<div id="scanResults" style="display:none;background:#f0f8f2;padding:15px;border-radius:10px;margin:15px 0;">
+<h3>Extracted Information</h3>
+<p><strong>Invoice Number:</strong> <span id="invoiceNumber"></span></p>
+<p><strong>Extracted Date:</strong> <span id="extractedDate"></span></p>
+<p><strong>Extracted Amount:</strong> <span id="extractedAmount"></span></p>
+<p>Please verify the information in the form before saving.</p>
+</div>
+
+<button type="submit">Save My Bill</button>
+</form>
+</div>
+
+<script>
+const scanButton = document.getElementById("scanButton");
+
+scanButton.addEventListener("click", async function () {
+    const file = document.getElementById("billImage").files[0];
+    const status = document.getElementById("scanStatus");
+
+    if (!file) {
+        status.textContent = "Please select a bill image first.";
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("original_image", file);
+
+    const csrf = document.querySelector(
+        '[name=csrfmiddlewaretoken]'
+    ).value;
+
+    scanButton.disabled = true;
+    status.textContent = "Scanning your bill. Please wait...";
+
+    try {
+        const response = await fetch("{% url 'scan_bill' %}", {
+            method: "POST",
+            headers: {"X-CSRFToken": csrf},
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Scanning failed.");
+        }
+
+        const d = data.details;
+
+        document.getElementById("invoiceNumber").textContent =
+            d.invoice_number || "Not detected";
+
+        document.getElementById("extractedDate").textContent =
+            d.possible_date || "Not detected";
+
+        document.getElementById("extractedAmount").textContent =
+            d.possible_total || "Not detected";
+
+        if (d.possible_total) {
+            document.querySelector('[name="price"]').value =
+                d.possible_total;
+        }
+
+        if (d.possible_date) {
+            const match = d.possible_date.match(
+                /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/
+            );
+
+            let dateValue = d.possible_date;
+
+            if (match) {
+                const months = {
+                    january:"01", february:"02", march:"03",
+                    april:"04", may:"05", june:"06",
+                    july:"07", august:"08", september:"09",
+                    october:"10", november:"11", december:"12"
+                };
+
+                const month = months[match[2].toLowerCase()];
+
+                if (month) {
+                    dateValue = match[3] + "-" + month + "-" +
+                        match[1].padStart(2, "0");
+                }
+            }
+
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+                document.querySelector('[name="purchase_date"]').value =
+                    dateValue;
+            }
+        }
+
+        document.getElementById("scanResults").style.display = "block";
+        status.textContent =
+            "Scanning completed. Review the detected information.";
+    } catch (error) {
+        status.textContent = "Error: " + error.message;
+    } finally {
+        scanButton.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

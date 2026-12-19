@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Warranty Transfer</title>
+{% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body><div class="container"><a href="/">Dashboard</a><h1>Warranty Transfer</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">{% csrf_token %}
+<label>Select Product</label><select name="bill_id" required>
+{% for bill in bills %}<option value="{{ bill.id }}">{{ bill.product_name }}</option>{% endfor %}
+</select>
+<input name="buyer_name" placeholder="Buyer name" required>
+<input type="email" name="buyer_email" placeholder="Buyer email" required>
+<button type="submit">Create Transfer Request</button></form>
+<h2>Transfer Requests</h2>
+{% for item in transfers %}<div class="card">
+{{ item.bill.product_name }} ? {{ item.buyer_name }} ? {{ item.buyer_email }}
+<p>Status: {% if item.confirmed %}Confirmed{% else %}Pending{% endif %}</p>
+</div>{% empty %}<p>No transfer requests.</p>{% endfor %}
+</div></body></html>

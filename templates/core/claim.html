@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<title>Claim Letter Generator</title></head>
+<body><header><h2>BillCare</h2><nav><a href="/">Dashboard</a></nav></header>
+<div class="container"><h1>Warranty Claim Letter Generator</h1>
+<form method="post">{% csrf_token %}
+<label>Select product</label><select name="bill_id" required>
+{% for bill in bills %}<option value="{{ bill.id }}">{{ bill.product_name }}</option>{% endfor %}
+</select>
+<label>Problem description</label><textarea name="problem" required rows="5"></textarea>
+<label>Letter language</label><select name="language"><option value="en">English</option><option value="ta">Tamil</option></select>
+<button type="submit">Generate Letter</button></form>
+{% if letter %}<div class="card"><h2>Your Claim Letter</h2><textarea id="letter" rows="14">{{ letter }}</textarea>
+<button type="button" onclick="navigator.clipboard.writeText(document.getElementById('letter').value)">Copy Letter</button>
+</div>{% endif %}
+{% if not bills %}<p>Add a bill first to generate a claim letter.</p>{% endif %}
+</div></body></html>

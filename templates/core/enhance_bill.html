@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Enhance Bill - BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<div class="container">
+<a href="/">Dashboard</a>
+<h1>Bill Image Enhancement</h1>
+<p>Your original bill will remain unchanged.</p>
+<h3>Original Bill</h3>
+<img src="{% url 'secure_bill_file' bill.id 'original' %}" style="max-width:100%;max-height:400px">
+{% if bill.enhanced_image %}
+<h3>Enhanced Copy</h3>
+<img src="{% url 'secure_bill_file' bill.id 'enhanced' %}" style="max-width:100%;max-height:400px">
+{% endif %}
+<form method="post">
+{% csrf_token %}
+<button type="submit">Create Enhanced Copy</button>
+</form>
+</div>
+</body>
+</html>

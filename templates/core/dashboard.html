@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillCare</title>
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header>
+<h2>BillCare</h2>
+<nav>
+<a href="/">Home</a>
+<a href="/add-bill/">Add Bill</a>
+<a href="/search-bills/">Search Bills</a>
+<a href="/warranty-dashboard/">Warranty Dashboard</a>
+<a href="/scam-shield/">Scam Shield</a>
+<a href="/repair-advisor/">Repair Advisor</a>
+<a href="/profile/">My Profile</a>
+<a href="/assistant/">Voice & Text Assistant</a>
+<a href="/logout/">Logout</a>
+</nav>
+</header>
+<div class="container">
+<h1>Welcome to BillCare!</h1>
+<p>Your Bills. Your Warranty. Your Protection.</p>
+<div class="cards">
+<div class="card"><h2>{{ total }}</h2>Total Saved Bills</div>
+<div class="card"><h2>{{ active }}</h2>Active Warranties</div>
+<div class="card"><h2>{{ expiring }}</h2>Expiring Soon</div>
+<div class="card"><h2>{{ expired }}</h2>Expired Warranties</div>
+</div>
+<h2>Recently Saved Bills</h2>
+<table>
+<tr><th>Product</th><th>Brand</th><th>Price</th><th>Warranty Expiry</th><th>Action</th></tr>
+{% for bill in bills %}
+<tr>
+<td>{{ bill.product_name }}</td>
+<td>{{ bill.brand }}</td>
+<td>{{ bill.price }}</td>
+<td>{{ bill.warranty_expiry|default:"Not available" }}</td>
+<td>
+<a href="{% url 'secure_bill_file' bill.id 'original' %}" target="_blank">View Bill</a>
+<a href="{% url 'download_bill_pdf' bill.id %}">Download PDF</a>
+<form method="post" action="{% url 'delete_bill' bill.id %}" style="padding:0;display:inline">
+{% csrf_token %}
+<button type="submit">Delete</button>
+</form>
+</td>
+</tr>
+{% empty %}
+<tr><td colspan="5">No bills uploaded yet.</td></tr>
+{% endfor %}
+</table>
+
+<h2>?? Extracted Bill Details (OCR)</h2>
+{% for bill in bills %}
+<div class="card">
+    <h3>{{ bill.product_name }}</h3>
+    {% if bill.ocr_text %}
+        <p><strong>Extracted Text:</strong></p>
+        <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;padding:15px;border-radius:8px;">{{ bill.ocr_text }}</pre>
+    {% else %}
+        <p>Text extraction is not available for this bill.</p>
+    {% endif %}
+</div>
+{% empty %}
+<p>No saved bills available.</p>
+{% endfor %}
+
+<h2>BillCare Features</h2>
+<div class="features">
+<a class="feature" href="/add-bill/">Digital Bill Locker</a>
+<a class="feature" href="/scam-shield/">Warranty Scam Shield</a>
+<a class="feature" href="/repair-advisor/">Repair vs Replace</a>
+<a class="feature" href="/family-vault/">Family Vault</a>
+<a class="feature" href="#">AI Assistant</a>
+<a class="feature" href="#">Warranty Reminders</a>
+<a class="feature" href="#">Claim Letter Generator</a>
+<a class="feature" href="/warranty-transfer/">Warranty Transfer</a>
+<a class="feature" href="/fake-bill-check/">Fake Bill Detection</a>
+<a class="feature" href="/product-reviews/">Owner Experiences</a>
+</div>
+</div>
+</body>
+</html>

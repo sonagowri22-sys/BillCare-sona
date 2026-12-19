@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Bill Verification</title>
+{% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body><div class="container"><a href="/">Dashboard</a><h1>Fake-Bill Warning Check</h1>
+<p>Checks missing information and OCR readability. It cannot certify authenticity.</p>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">{% csrf_token %}
+<select name="bill_id" required>
+{% for bill in bills %}<option value="{{ bill.id }}">{{ bill.product_name }}</option>{% endfor %}
+</select><button>Check Bill</button></form>
+<h2>Previous Checks</h2>
+{% for item in results %}<div class="card"><h3>{{ item.bill.product_name }}</h3>
+<p>{{ item.result }}</p><small>{{ item.checked_at }}</small></div>
+{% empty %}<p>No checks yet.</p>{% endfor %}
+</div></body></html>

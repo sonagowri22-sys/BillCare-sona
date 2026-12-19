@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Family Vault</title>
+{% load static %}<link rel="stylesheet" href="{% static 'css/style.css' %}"></head>
+<body><div class="container"><a href="/">Dashboard</a><h1>Family Digital Vault</h1>
+{% for message in messages %}<p>{{ message }}</p>{% endfor %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="action" value="add_member">
+<input name="username" placeholder="Existing BillCare username" required>
+<button>Add Member</button></form>
+<h2>Members and Permissions</h2>
+{% for member in members %}<div class="card">
+{{ member.user.username }} ? {{ member.permission }}
+{% if member.user != request.user %}
+<form method="post">{% csrf_token %}
+<input type="hidden" name="action" value="permissions">
+<input type="hidden" name="member_id" value="{{ member.id }}">
+<select name="permission">
+<option value="view">View</option><option value="upload">Upload</option><option value="manage">Manage</option>
+</select><button>Update Permission</button></form>{% endif %}
+</div>{% endfor %}
+<h2>Shared Bills</h2>
+{% for bill in shared_bills %}<div class="card">{{ bill.product_name }} ? ?{{ bill.price }}</div>
+{% empty %}<p>No shared bills available.</p>{% endfor %}
+</div></body></html>

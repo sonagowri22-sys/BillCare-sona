@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>Confirm Warranty Transfer</title></head>
+<body>
+<div class="container">
+<h1>Confirm Warranty Transfer</h1>
+<p>Product: {{ transfer.bill.product_name }}</p>
+<p>Seller: {{ transfer.seller.username }}</p>
+<p>Confirm that you accept this warranty transfer.</p>
+<form method="post">
+{% csrf_token %}
+<button type="submit">Confirm Transfer</button>
+</form>
+<a href="/">Cancel</a>
+</div>
+</body>
+</html>
