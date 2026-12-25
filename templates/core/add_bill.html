@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -76,6 +76,7 @@ scanButton.addEventListener("click", async function () {
         return;
     }
 
+    status.textContent = "Selected file: " + file.name + " | Type: " + file.type + " | Size: " + file.size + " bytes";
     const formData = new FormData();
     formData.append("original_image", file);
 
@@ -156,3 +157,4 @@ scanButton.addEventListener("click", async function () {
 </script>
 </body>
 </html>
+
