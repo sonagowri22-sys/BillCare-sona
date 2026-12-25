@@ -1,37 +1,72 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BillCare</title>
-{% load static %}
-<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<title>BillCare | Smart Bill Locker</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#243047}
+header{background:linear-gradient(120deg,#087f8c,#5364d8);padding:20px 5%;color:white;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+header h2{margin:0;font-size:27px}
+nav{display:flex;flex-wrap:wrap;gap:10px}
+nav a{color:white;text-decoration:none;padding:9px 12px;border-radius:9px;background:#ffffff22;font-size:14px}
+nav a:hover{background:#ffffff44}
+.container{max-width:1250px;margin:30px auto;padding:0 20px}
+.hero{background:linear-gradient(120deg,#087f8c,#5364d8,#8055c7);color:white;padding:38px;border-radius:22px;margin-bottom:25px}
+.hero h1{font-size:34px;margin:0 0 12px}
+.hero p{font-size:17px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:22px 0 35px}
+.card{background:white;padding:23px;border-radius:17px;box-shadow:0 5px 20px #26334d12}
+.stat{border-top:5px solid #159b9b}
+.stat h2{font-size:32px;color:#087f8c;margin:0 0 8px}
+h2.section{margin:35px 0 18px;color:#263b55}
+.table-wrap{overflow-x:auto;background:white;border-radius:15px;padding:15px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:14px;text-align:left;border-bottom:1px solid #edf0f5}
+th{background:#eaf4f7;color:#087f8c}
+td a,button{display:inline-block;margin:3px;padding:8px 11px;border:0;border-radius:7px;background:#087f8c;color:white;text-decoration:none;cursor:pointer}
+button{background:#e34e65}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.feature{background:white;padding:23px 17px;border-radius:16px;text-decoration:none;color:#263b55;font-weight:bold;box-shadow:0 5px 18px #26334d12;border-bottom:4px solid #159b9b;transition:.2s}
+.feature:hover{transform:translateY(-4px);box-shadow:0 9px 22px #26334d20}
+.ocr{background:#fff;padding:20px;border-radius:15px;margin:15px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f9;padding:15px;border-radius:10px}
+.empty{color:#78849a;padding:18px}
+footer{text-align:center;padding:25px;color:#78849a}
+@media(max-width:600px){header{padding:18px}.hero{padding:25px}.hero h1{font-size:27px}.container{padding:0 13px}nav a{font-size:12px}}
+</style>
 </head>
 <body>
 <header>
-<h2>BillCare</h2>
+<h2>🧾 BillCare</h2>
 <nav>
-<a href="/">Home</a>
-<a href="/add-bill/">Add Bill</a>
-<a href="/search-bills/">Search Bills</a>
-<a href="/warranty-dashboard/">Warranty Dashboard</a>
-<a href="/scam-shield/">Scam Shield</a>
-<a href="/repair-advisor/">Repair Advisor</a>
-<a href="/profile/">My Profile</a>
-<a href="/assistant/">Voice & Text Assistant</a>
-<a href="/logout/">Logout</a>
+<a href="/">🏠 Home</a>
+<a href="/add-bill/">➕ Add Bill</a>
+<a href="/search-bills/">🔍 Search</a>
+<a href="/warranty-dashboard/">🛡️ Warranty</a>
+<a href="/scam-shield/">🚨 Scam Shield</a>
+<a href="/profile/">👤 Profile</a>
+<a href="/assistant/">🤖 Assistant</a>
+<a href="/logout/">🚪 Logout</a>
 </nav>
 </header>
+
 <div class="container">
-<h1>Welcome to BillCare!</h1>
-<p>Your Bills. Your Warranty. Your Protection.</p>
+<section class="hero">
+<h1>👋 Welcome to BillCare!</h1>
+<p>Your Bills. Your Warranty. Your Protection. 💚</p>
+</section>
+
 <div class="cards">
-<div class="card"><h2>{{ total }}</h2>Total Saved Bills</div>
-<div class="card"><h2>{{ active }}</h2>Active Warranties</div>
-<div class="card"><h2>{{ expiring }}</h2>Expiring Soon</div>
-<div class="card"><h2>{{ expired }}</h2>Expired Warranties</div>
+<div class="card stat"><h2>🧾 {{ total }}</h2>Total Saved Bills</div>
+<div class="card stat"><h2>🛡️ {{ active }}</h2>Active Warranties</div>
+<div class="card stat"><h2>⏰ {{ expiring }}</h2>Expiring Soon</div>
+<div class="card stat"><h2>📅 {{ expired }}</h2>Expired Warranties</div>
 </div>
-<h2>Recently Saved Bills</h2>
+
+<h2 class="section">📦 Recently Saved Bills</h2>
+<div class="table-wrap">
 <table>
 <tr><th>Product</th><th>Brand</th><th>Price</th><th>Warranty Expiry</th><th>Action</th></tr>
 {% for bill in bills %}
@@ -41,47 +76,49 @@
 <td>{{ bill.price }}</td>
 <td>{{ bill.warranty_expiry|default:"Not available" }}</td>
 <td>
-<a href="{% url 'secure_bill_file' bill.id 'original' %}" target="_blank">View Bill</a>
-<a href="{% url 'download_bill_pdf' bill.id %}">Download PDF</a>
-<form method="post" action="{% url 'delete_bill' bill.id %}" style="padding:0;display:inline">
+<a href="{% url 'secure_bill_file' bill.id 'original' %}" target="_blank">👁️ View</a>
+<a href="{% url 'download_bill_pdf' bill.id %}">📥 PDF</a>
+<form method="post" action="{% url 'delete_bill' bill.id %}" style="display:inline">
 {% csrf_token %}
-<button type="submit">Delete</button>
+<button type="submit">🗑️ Delete</button>
 </form>
 </td>
 </tr>
 {% empty %}
-<tr><td colspan="5">No bills uploaded yet.</td></tr>
+<tr><td colspan="5" class="empty">📭 No bills uploaded yet. Add your first bill!</td></tr>
 {% endfor %}
 </table>
+</div>
 
-<h2>?? Extracted Bill Details (OCR)</h2>
+<h2 class="section">🔎 Extracted Bill Details (OCR)</h2>
 {% for bill in bills %}
-<div class="card">
-    <h3>{{ bill.product_name }}</h3>
-    {% if bill.ocr_text %}
-        <p><strong>Extracted Text:</strong></p>
-        <pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f5f5;padding:15px;border-radius:8px;">{{ bill.ocr_text }}</pre>
-    {% else %}
-        <p>Text extraction is not available for this bill.</p>
-    {% endif %}
+<div class="ocr">
+<h3>🧾 {{ bill.product_name }}</h3>
+{% if bill.ocr_text %}
+<p><strong>Extracted Text:</strong></p>
+<pre>{{ bill.ocr_text }}</pre>
+{% else %}
+<p>ℹ️ Text extraction is not available for this bill.</p>
+{% endif %}
 </div>
 {% empty %}
-<p>No saved bills available.</p>
+<p class="empty">No saved bills available.</p>
 {% endfor %}
 
-<h2>BillCare Features</h2>
+<h2 class="section">✨ Explore BillCare Features</h2>
 <div class="features">
-<a class="feature" href="/add-bill/">Digital Bill Locker</a>
-<a class="feature" href="/scam-shield/">Warranty Scam Shield</a>
-<a class="feature" href="/repair-advisor/">Repair vs Replace</a>
-<a class="feature" href="/family-vault/">Family Vault</a>
-<a class="feature" href="#">AI Assistant</a>
-<a class="feature" href="#">Warranty Reminders</a>
-<a class="feature" href="#">Claim Letter Generator</a>
-<a class="feature" href="/warranty-transfer/">Warranty Transfer</a>
-<a class="feature" href="/fake-bill-check/">Fake Bill Detection</a>
-<a class="feature" href="/product-reviews/">Owner Experiences</a>
+<a class="feature" href="/add-bill/">🧾 Digital Bill Locker</a>
+<a class="feature" href="/scam-shield/">🚨 Warranty Scam Shield</a>
+<a class="feature" href="/repair-advisor/">🔧 Repair vs Replace</a>
+<a class="feature" href="/family-vault/">👨‍👩‍👧 Family Vault</a>
+<a class="feature" href="/assistant/">🤖 AI Assistant</a>
+<a class="feature" href="/warranty-reminders/">🔔 Warranty Reminders</a>
+<a class="feature" href="/claim-letter/">✉️ Claim Letter Generator</a>
+<a class="feature" href="/warranty-transfer/">🔄 Warranty Transfer</a>
+<a class="feature" href="/fake-bill-check/">🔍 Fake Bill Detection</a>
+<a class="feature" href="/product-reviews/">⭐ Owner Experiences</a>
 </div>
 </div>
+<footer>💚 BillCare — Your Bills. Your Warranty. Your Protection.</footer>
 </body>
 </html>
