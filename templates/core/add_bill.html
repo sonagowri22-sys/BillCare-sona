@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
@@ -104,7 +104,7 @@ scanButton.addEventListener("click", async function () {
 
         await worker.terminate();
     } catch (error) {
-        status.textContent = "OCR error: " + error.message;
+        status.textContent = "OCR error: " + String(error);
     } finally {
         scanButton.disabled = false;
     }
@@ -112,5 +112,6 @@ scanButton.addEventListener("click", async function () {
 </script>
 </body>
 </html>
+
 
 
