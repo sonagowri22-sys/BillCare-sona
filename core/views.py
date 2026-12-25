@@ -1,6 +1,7 @@
 import pytesseract
 pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-from PIL import Image
+from PIL import Image, ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 from django.shortcuts import render, redirect
 from django.http import JsonResponse
@@ -74,18 +75,24 @@ def scan_bill(request):
         return JsonResponse({"error": "POST required"}, status=405)
 
     uploaded_image = request.FILES.get("original_image")
+
     if not uploaded_image:
-        return JsonResponse({"error": "Please select a bill image."}, status=400)
+        return JsonResponse(
+            {"error": "Please select a bill image."},
+            status=400
+        )
 
     try:
-        image = Image.open(uploaded_image)
+        image = Image.open(uploaded_image).convert("RGB")
         text = pytesseract.image_to_string(image, lang="eng")
         details = extract_bill_details(text)
+
         return JsonResponse({
             "success": True,
             "details": details,
             "extracted_text": text
         })
+
     except Exception as error:
         return JsonResponse({"error": str(error)}, status=400)
 
