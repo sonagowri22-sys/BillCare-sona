@@ -64,6 +64,8 @@
 </form>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<input type="hidden" name="ocr_text" id="ocrText">
 <script>
 const scanButton = document.getElementById("scanButton");
 
@@ -76,80 +78,33 @@ scanButton.addEventListener("click", async function () {
         return;
     }
 
-    status.textContent = "Selected file: " + file.name + " | Type: " + file.type + " | Size: " + file.size + " bytes";
-    const formData = new FormData();
-    formData.append("original_image", file);
-
-    const csrf = document.querySelector(
-        '[name=csrfmiddlewaretoken]'
-    ).value;
-
     scanButton.disabled = true;
-    status.textContent = "File size: " + file.size + " bytes. Scanning...";
 
     try {
-        const response = await fetch("{% url 'scan_bill' %}", {
-            method: "POST",
-            headers: {"X-CSRFToken": csrf},
-            body: formData
-        });
+        status.textContent = "Loading OCR engine...";
+        const worker = await Tesseract.createWorker("eng");
 
-        const data = await response.json();
+        status.textContent = "Scanning bill...";
+        const result = await worker.recognize(file);
+        const text = result.data.text;
 
-        if (!response.ok) {
-            throw new Error(data.error || "Scanning failed.");
-        }
-
-        const d = data.details;
+        document.getElementById("ocrText").value = text;
 
         document.getElementById("invoiceNumber").textContent =
-            d.invoice_number || "Not detected";
+            (text.match(/(?:invoice|bill)\s*(?:no|number)?\s*[:#-]?\s*([A-Z0-9/-]+)/i) || [])[1] || "Not detected";
 
         document.getElementById("extractedDate").textContent =
-            d.possible_date || "Not detected";
+            (text.match(/\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b/) || [])[0] || "Not detected";
 
         document.getElementById("extractedAmount").textContent =
-            d.possible_total || "Not detected";
-
-        if (d.possible_total) {
-            document.querySelector('[name="price"]').value =
-                d.possible_total;
-        }
-
-        if (d.possible_date) {
-            const match = d.possible_date.match(
-                /^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/
-            );
-
-            let dateValue = d.possible_date;
-
-            if (match) {
-                const months = {
-                    january:"01", february:"02", march:"03",
-                    april:"04", may:"05", june:"06",
-                    july:"07", august:"08", september:"09",
-                    october:"10", november:"11", december:"12"
-                };
-
-                const month = months[match[2].toLowerCase()];
-
-                if (month) {
-                    dateValue = match[3] + "-" + month + "-" +
-                        match[1].padStart(2, "0");
-                }
-            }
-
-            if (/^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
-                document.querySelector('[name="purchase_date"]').value =
-                    dateValue;
-            }
-        }
+            (text.match(/(?:total|amount|grand total)\s*[:?Rs. ]*\s*[\d,]+(?:\.\d{1,2})?/i) || [])[0] || "Not detected";
 
         document.getElementById("scanResults").style.display = "block";
-        status.textContent =
-            "Scanning completed. Review the detected information.";
+        status.textContent = "Scan completed. Please verify the details.";
+
+        await worker.terminate();
     } catch (error) {
-        status.textContent = "Error: " + error.message;
+        status.textContent = "OCR error: " + error.message;
     } finally {
         scanButton.disabled = false;
     }

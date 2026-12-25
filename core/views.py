@@ -111,18 +111,7 @@ def add_bill(request):
         return redirect("family_vault")
     if request.method == 'POST':
         uploaded_image = request.FILES.get('original_image')
-        extracted_text = ''
-
-        if uploaded_image:
-            try:
-                image = Image.open(uploaded_image)
-                extracted_text = pytesseract.image_to_string(
-                    image,
-                    lang='eng'
-                )
-                uploaded_image.seek(0)
-            except Exception as e:
-                messages.error(request, f'OCR could not read this image: {e}')
+        extracted_text = request.POST.get('ocr_text', '')
 
         bill = Bill(
             user=request.user,
