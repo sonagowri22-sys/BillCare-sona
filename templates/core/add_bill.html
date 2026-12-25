@@ -85,7 +85,7 @@ scanButton.addEventListener("click", async function () {
     ).value;
 
     scanButton.disabled = true;
-    status.textContent = "Scanning your bill. Please wait...";
+    status.textContent = "File size: " + file.size + " bytes. Scanning...";
 
     try {
         const response = await fetch("{% url 'scan_bill' %}", {
@@ -157,4 +157,5 @@ scanButton.addEventListener("click", async function () {
 </script>
 </body>
 </html>
+
 
