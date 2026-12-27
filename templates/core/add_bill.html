@@ -85,7 +85,14 @@ scanButton.addEventListener("click", async function () {
         const worker = await Tesseract.createWorker("eng");
 
         status.textContent = "Scanning bill...";
-        const result = await worker.recognize(file);
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        canvas.getContext("2d").drawImage(bitmap, 0, 0);
+        bitmap.close();
+
+        const result = await worker.recognize(canvas);
         const text = result.data.text;
 
         document.getElementById("ocrText").value = text;
